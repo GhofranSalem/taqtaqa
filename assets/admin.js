@@ -14,7 +14,7 @@ auth.languageCode = "ar";
 const $ = (id) => document.getElementById(id);
 const NUM = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const SRC = { masry: "أمثال مصرية", saudi: "أمثال سعودية", kalam: "كلام مصري", aflam: "أفلام", hawadit: "حواديت", hekam: "حكم وتراث", sheer: "شعر", tashkeel: "تشكيل", mix: "مكس", fav: "مفضلتي", words: "كلمات", en: "إنجليزي", quran: "قرآن", practice: "تمرين", custom: "نصك", other: "تاني" };
+const SRC = { masry: "أمثال مصرية", saudi: "أمثال سعودية", kalam: "كلام مصري", aflam: "أفلام", hawadit: "حواديت", hekam: "حكم وتراث", sheer: "شعر", tashkeel: "تشكيل", mix: "مكس", fav: "مفضلتي", words: "كلمات عشوائية", en: "إنجليزي", quran: "قرآن", practice: "تمرين", custom: "نص من عندك", other: "تاني" };
 const NAMES = { ar: "عربي", en: "إنجليزي", mobile: "موبايل", desktop: "كمبيوتر" };
 let regions = null;
 try { regions = new Intl.DisplayNames(["ar"], { type: "region" }); } catch {}
