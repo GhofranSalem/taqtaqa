@@ -87,6 +87,10 @@ a.logo:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 header .authbtn:has(.av){padding:0;width:32px;min-width:32px;justify-content:center;border-radius:50%}
 header .authbtn .av{width:26px;height:26px}
 /* الهدف اليومي: دايرة بتتملي على قد اللي كتبته النهارده */
+.streak{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 4px;border:0;background:none;cursor:pointer;color:var(--accent);font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;flex:none}
+.streak svg{width:15px;height:15px;fill:currentColor}
+.streak.todo{color:var(--sub)}
+.streak:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:6px}
 .goalbtn{position:relative;width:32px;height:32px;padding:0;border:0;background:none;cursor:pointer;display:inline-grid;place-items:center;color:var(--fg);flex:none}
 .goalbtn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .goalbtn circle{fill:none;stroke-width:2.2}
@@ -203,8 +207,21 @@ body.typing .hands .hand{opacity:.45}
 .small .v i{font-style:normal;color:var(--sub);font-weight:400}
 .quote-done{grid-column:1 / -1;font-family:var(--f-text);font-size:19px;line-height:1.95;max-width:62ch;color:var(--fg);border-inline-start:3px solid var(--accent);padding-inline-start:14px}
 .quote-done small{display:block;font-family:var(--f-ui);font-size:13px;color:var(--sub)}
-.missline{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;color:var(--sub);font-size:14px}
-.missline span{font-family:var(--f-text);font-size:19px;color:var(--err);background:var(--panel);border-radius:6px;padding:0 8px}
+/* الكلمات في النتيجة: كل كلمة وسرعتها */
+.wordhist{grid-column:1 / -1;display:flex;flex-direction:column;gap:8px}
+.wordhist .whead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:13.5px;color:var(--sub)}
+.wordhist .whead b{font-weight:500;color:var(--fg)}
+.wordhist .wcap{font-size:13.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wordhist .wcap b{color:var(--fg);font-weight:600}
+.wordhist .wleg{display:inline-flex;gap:14px;margin-inline-start:auto}
+.wordhist .wleg i{display:inline-block;width:14px;height:0;border-bottom:2px solid;vertical-align:4px;margin-inline-end:5px}
+.wordhist .wleg .le{border-color:var(--err)}
+.wordhist .wleg .ls{border-color:var(--sub);border-bottom-style:dashed}
+.wlist{display:flex;flex-wrap:wrap;gap:2px 12px;font-family:var(--f-text);font-size:19px;line-height:1.9;color:var(--sub)}
+.wlist span{cursor:default;border-bottom:2px solid transparent;border-radius:2px;transition:color .1s}
+.wlist span:hover,.wlist span.sel{color:var(--fg)}
+.wlist span.e{color:var(--err);border-bottom-color:var(--err)}
+.wlist span.s{border-bottom:2px dashed var(--sub)}
 .loginline{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--panel);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:12px;padding:12px 16px;font-size:14px;line-height:1.7}
 .loginline .lbtns{display:flex;gap:8px;flex:none}
 .loginline button{font:inherit;font-size:14px;border-radius:8px;padding:6px 14px;cursor:pointer;border:1px solid var(--line);background:none;color:var(--sub)}
@@ -384,7 +401,7 @@ footer .ver:hover{color:var(--accent);border-color:var(--accent)}
 /* ============ النوافذ والقوايم ============ */
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);z-index:30;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 32px)}
 /* قايمة الإعدادات */
-.popmenu{position:fixed;z-index:24;width:min(320px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px 6px 10px}
+.popmenu{position:fixed;z-index:24;width:min(340px,calc(100vw - 32px));max-height:min(70vh,520px);overflow:auto;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.28);padding:6px 6px 10px}
 .popmenu h4,.fontmenu h4{margin:0;padding:10px 10px 4px;font-size:12px;font-weight:500;color:var(--sub)}
 .setmenu .togs{display:flex;flex-direction:column;gap:2px}
 .setmenu .togs .tog{display:flex;align-items:center;gap:10px;text-align:start;width:100%;padding:7px 10px;color:var(--fg)}
@@ -394,7 +411,13 @@ footer .ver:hover{color:var(--accent);border-color:var(--accent)}
 .setmenu .togs .tog.on{color:var(--accent)}
 .setmenu .togs .tog:hover{background:var(--panel)}
 .setmenu .group{justify-content:flex-start;padding:0 2px}
-.setmenu .fontpick{padding:0 2px}
+.popmenu h4 small{font-size:inherit;opacity:.75}
+.setmenu .togs .tog:disabled{opacity:.4}
+.setmenu .goalseg{flex-wrap:nowrap}
+.setmenu .goalseg button{padding-inline:7px}
+.setmenu .lookrow{display:flex;align-items:center;gap:8px;padding:0 2px}
+.setmenu .lookrow .fontbtn{flex:1;min-width:0}
+.setmenu .lookrow .group{flex:none;padding:0}
 /* قايمة الخطوط */
 .fontpick{display:flex;align-items:center}
 .fontbtn{font:inherit;font-size:14px;line-height:1.5;background:var(--panel);border:0;color:var(--fg);font-weight:500;padding:7px 12px;width:100%;justify-content:space-between;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}

@@ -53,6 +53,7 @@
       <div class="pb" id="pb"></div>
       <span id="authslot"></span>
       <button class="helpbtn" id="helpbtn" type="button" data-s="?">Tour</button>
+      <button class="streak" id="streak" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5c.4 2.3 3.9 4 3.9 7.6A3.9 3.9 0 0 1 8 13a3.9 3.9 0 0 1-3.9-3.9c0-1.6.8-2.7 1.6-3.5.1 1 .6 1.8 1.4 2.1C7 5.6 7.3 3.4 8 1.5z"/></svg><span class="sn"></span></button>
       <button class="goalbtn" id="goalbtn" type="button" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><circle class="gb" cx="10" cy="10" r="8"/><circle class="gp" cx="10" cy="10" r="8"/></svg><span class="gt"></span></button>
       <span class="hpair"><button class="histbtn" id="histbtn" type="button">History</button>
       <button class="favhbtn" id="favhbtn" type="button" aria-pressed="false" title="Texts you saved">Favorites</button></span>
@@ -73,7 +74,7 @@
       <button type="button" data-v="sheer">Poetry</button>
       <button type="button" data-v="en" lang="en" title="Quotes in English">English</button>
       <button type="button" data-v="mix">Mix</button>
-      <button type="button" data-v="words">Words</button>
+      <button type="button" data-v="words" title="Loose words with no sentences">Random words</button>
       <button type="button" data-v="custom" title="Type or paste your own text">Your text</button>
     </div>
     <div class="group seg" data-k="mode">
@@ -95,26 +96,32 @@
     </div>
   </nav>
   <div class="popmenu setmenu" id="setmenu" role="dialog" aria-label="Settings" hidden>
-    <h4>Typing</h4>
+    <h4>Text</h4>
     <div class="seg togs">
-      <button type="button" class="tog" data-t="tashkeel"><span class="tt">Diacritics<small>Arabic marks show up and you type them too</small></span></button>
-      <button type="button" class="tog" data-t="lenient"><span class="tt">Lenient letters<small lang="ar" dir="rtl">أ إ آ = ا، ة = ه، ى = ي</small></span></button>
-      <button type="button" class="tog" data-t="punct"><span class="tt">Punctuation<small>Periods and commas inside the text</small></span></button>
-      <button type="button" class="tog" data-t="pace"><span class="tt">Last-time caret<small>If you typed the text before, a caret moves at your old speed</small></span></button>
-      <button type="button" class="tog" data-t="kb"><span class="tt">Keyboard<small>Shows you the next key</small></span></button>
-      <button type="button" class="tog" data-t="hands"><span class="tt">Hands on the keyboard<small>Shows which finger presses each key</small></span></button>
+      <button type="button" class="tog" data-t="tashkeel"><span class="tt">Diacritics<small>Arabic marks show up in the text and you type them too</small></span></button>
+      <button type="button" class="tog" data-t="punct"><span class="tt">Punctuation<small>Periods and commas stay in the text</small></span></button>
+      <button type="button" class="tog" data-t="lenient"><span class="tt">Look-alike letters count as one<small lang="ar" dir="rtl">أ إ آ = ا، ة = ه، ى = ي، ؤ = و، ئ = ي</small></span></button>
     </div>
-    <h4>Daily goal</h4>
-    <div class="group seg goalseg" data-k="goal">
-      <button type="button" data-v="0">Off</button><button type="button" data-v="5">5 min</button><button type="button" data-v="10">10 min</button><button type="button" data-v="15">15 min</button><button type="button" data-v="20">20 min</button><button type="button" data-v="30">30 min</button><button type="button" data-v="45">45 min</button><button type="button" data-v="60">1 hour</button>
+    <h4>While you type</h4>
+    <div class="seg togs">
+      <button type="button" class="tog" data-t="kb"><span class="tt">Keyboard<small>Highlights the key to press next</small></span></button>
+      <button type="button" class="tog" data-t="hands"><span class="tt">Hands<small>Shows which finger presses each key</small></span></button>
+      <button type="button" class="tog" data-t="pace"><span class="tt">Last-time caret<small>If you typed this text before, a grey caret moves at your old speed</small></span></button>
     </div>
-    <h4>Text font</h4>
-    <div class="fontpick">
+    <h4>Typing sound</h4>
+    <div class="group seg" data-k="sound">
+      <button type="button" data-v="off">Off</button><button type="button" data-v="click">Click</button><button type="button" data-v="soft">Soft</button><button type="button" data-v="type">Typewriter</button>
+    </div>
+    <h4>Text style</h4>
+    <div class="lookrow">
       <button type="button" class="fontbtn" id="fontbtn" aria-haspopup="true" aria-expanded="false">Thmanyah</button>
+      <div class="group seg" data-k="tsize" role="group" aria-label="Text size">
+        <button type="button" data-v="s" style="font-size:12px" aria-label="Small">A</button><button type="button" data-v="m" style="font-size:14.5px" aria-label="Normal">A</button><button type="button" data-v="l" style="font-size:17px" aria-label="Large">A</button>
+      </div>
     </div>
-    <h4>Text size</h4>
-    <div class="group seg" data-k="tsize">
-      <button type="button" data-v="s" style="font-size:12px" aria-label="Small">A</button><button type="button" data-v="m" style="font-size:14.5px" aria-label="Normal">A</button><button type="button" data-v="l" style="font-size:17px" aria-label="Large">A</button>
+    <h4>Daily goal <small>in minutes</small></h4>
+    <div class="group seg goalseg" data-k="goal">
+      <button type="button" data-v="0">Off</button><button type="button" data-v="5">5</button><button type="button" data-v="10">10</button><button type="button" data-v="15">15</button><button type="button" data-v="20">20</button><button type="button" data-v="30">30</button><button type="button" data-v="45">45</button><button type="button" data-v="60">60</button>
     </div>
   </div>
 

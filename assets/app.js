@@ -8,7 +8,7 @@
 "use strict";
 
 /* ============ الإعدادات واللغة ============ */
-const DEF = {src:"masry",mode:"time",time:30,words:25,qlen:"all",lenient:true,punct:true,kb:true,layout:"pc",theme:"vesper",tfilter:"dark",tfont:"sans",tsize:"m",tashkeel:false,pace:true,goal:10,hands:true,scOpen:false};
+const DEF = {src:"masry",mode:"time",time:30,words:25,qlen:"all",lenient:true,punct:true,kb:true,layout:"pc",theme:"vesper",tfilter:"dark",tfont:"sans",tsize:"m",tashkeel:false,pace:true,goal:10,hands:true,scOpen:false,sound:"off"};
 let cfg = Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem("tq-cfg")||"null"); if(s) cfg=Object.assign(cfg,s);}catch(e){}
 if(cfg.src==="tashkeel") cfg.src="mix";
@@ -20,7 +20,7 @@ function saveCfg(silent){try{localStorage.setItem("tq-cfg",JSON.stringify(cfg));
    مش بنقارن ساعات الأجهزة ببعض (ساعة جهاز ممكن تبقى غلط):
    tq-cfg-dirty = فيه تغيير على الجهاز ده لسه ما اتبعتش، وtq-cfg-seen = آخر نسخة من الحساب الجهاز ده عرفها.
    لو فيه تغيير ما اتبعتش بيتبعت، ولو الحساب فيه نسخة غير اللي نعرفها بتتطبق */
-var SYNC_KEYS=["theme","tfilter","tfont","tsize","tashkeel","lenient","punct","pace","kb","hands","goal","scOpen","time","words"];
+var SYNC_KEYS=["theme","tfilter","tfont","tsize","tashkeel","lenient","punct","pace","kb","hands","goal","scOpen","time","words","sound"];
 function pickSync(){ const o={}; SYNC_KEYS.forEach(k=>{ o[k]=cfg[k]; }); return o; }
 function lsGet(k){ try{return localStorage.getItem(k);}catch(e){return null;} }
 function lsSet(k,v){ try{localStorage.setItem(k,String(v));}catch(e){} }
@@ -138,7 +138,7 @@ function makeGen(){
 /* ============ حالة الاختبار ============ */
 let T;
 function fresh(words,quote){
-  return {words,typed:[""],idx:0,started:false,done:false,t0:0,ok:0,bad:0,secKeys:0,secErr:0,samples:[],nextSec:1,timer:null,quote,missed:new Set(),ek:{}};
+  return {words,typed:[""],idx:0,started:false,done:false,t0:0,ok:0,bad:0,secKeys:0,secErr:0,samples:[],nextSec:1,timer:null,quote,missed:new Set(),ek:{},wt:[],snd:0};
 }
 function buildWords(){
   if(cfg.src==="fav"&&!getFavs().length){ cfg.src="mix"; saveCfg(); syncConfig(); toast(L("مفضلتك فاضية، فرجعناك لـ«مكس».","Your favorites are empty, so we switched you to Mix.")); }
@@ -304,16 +304,18 @@ function setTyped(nv){
     const good=j<tg.length&&eq(nv[j],tg[j]);
     /* الحرف اللي كان المفروض يتكتب واتكتب غلط، عشان «الحروف اللي بتغلط فيها» */
     if(!good&&j<tg.length){ const c=tg[j]; T.ek[c]=(T.ek[c]||0)+1; }
-    if(good)T.ok++;else{T.bad++;T.secErr++;T.missed.add(T.idx);flashBad();}
+    if(good)T.ok++;else{T.bad++;T.secErr++;T.missed.add(T.idx);flashBad();T.snd=2;}
     T.secKeys++;
   }
   T.typed[T.idx]=nv; updateWord(T.idx);
-  if(!timed()&&T.idx===T.words.length-1&&wordCorrect(T.idx)) finish();
+  if(!timed()&&T.idx===T.words.length-1&&wordCorrect(T.idx)){ markWord(T.idx); finish(); }
 }
+/* الوقت اللي خلصت فيه كل كلمة (من بداية الاختبار، ومن غير وقت الإيقاف)، عشان سرعة كل كلمة في النتيجة */
+function markWord(i){ if(T.started) T.wt[i]=performance.now()-T.t0; }
 function commitWord(){
   const i=T.idx, good=wordCorrect(i);
   if(good)T.ok++;else{T.bad++;T.secErr++;T.missed.add(i);}
-  T.secKeys++;
+  T.secKeys++; markWord(i);
   if(i===T.words.length-1&&!timed()){finish();return;}
   T.idx++; T.typed[T.idx]="";
   updateWord(i); updateWord(T.idx); updateUnder();
@@ -351,6 +353,7 @@ ti.addEventListener("input",()=>{
     if(p<parts.length-1){ if(!T.typed[T.idx].length) continue; commitWord(); if(T.done) break; }
   }
   ti.value=T.done?"":T.typed[T.idx];
+  keySound(T.snd===2); T.snd=0;
   refresh();
 });
 ti.addEventListener("keydown",e=>{
@@ -359,11 +362,11 @@ ti.addEventListener("keydown",e=>{
     e.preventDefault();
     if(T.typed[T.idx]){ T.typed[T.idx]=""; updateWord(T.idx); }
     else if(T.idx>0&&!wordCorrect(T.idx-1)){ T.idx--; T.typed[T.idx]=""; updateWord(T.idx+1); updateWord(T.idx); }
-    ti.value=""; refresh(); return;
+    ti.value=""; keySound(false); refresh(); return;
   }
   if(e.key==="Backspace"&&ti.value===""&&T.idx>0&&!T.done&&!wordCorrect(T.idx-1)){
     e.preventDefault(); T.typed[T.idx]=""; updateWord(T.idx); T.idx--; ti.value=T.typed[T.idx];
-    updateWord(T.idx); refresh();
+    updateWord(T.idx); keySound(false); refresh();
   }
 });
 ti.addEventListener("focus",()=>{slab.classList.remove("blur");fmsg.hidden=true;
@@ -430,6 +433,37 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("keyup",e=>pressKey(e.code,false));
 window.addEventListener("blur",()=>document.querySelectorAll(".k.press").forEach(k=>k.classList.remove("press")));
+
+/* ============ صوت الكتابة ============ */
+/* الأصوات بتتعمل بالكود (Web Audio) من غير ملفات. الغلط ليه صوت أوطى في كل الأنواع */
+let actx=null, noiseBuf=null;
+function audio(){
+  if(!actx){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; actx=new C();
+    noiseBuf=actx.createBuffer(1,Math.floor(actx.sampleRate*0.08),actx.sampleRate); const d=noiseBuf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+  if(actx.state==="suspended") actx.resume();
+  return actx;
+}
+function env(g,t,peak,dur){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(peak,t+0.003); g.gain.exponentialRampToValueAtTime(0.0001,t+dur); }
+function noiseHit(a,t,type,freq,q,peak,dur){
+  const n=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+  n.buffer=noiseBuf; f.type=type; f.frequency.value=freq; f.Q.value=q; env(g,t,peak,dur);
+  n.connect(f).connect(g).connect(a.destination); n.start(t); n.stop(t+dur+0.02);
+}
+function tone(a,t,wave,f0,f1,peak,dur){
+  const o=a.createOscillator(), g=a.createGain(); o.type=wave;
+  o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+dur); env(g,t,peak,dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+}
+function playSound(kind,bad){
+  if(!kind||kind==="off") return;
+  const a=audio(); if(!a) return;
+  const t=a.currentTime, v=1+(Math.random()-.5)*0.12;
+  if(bad){ tone(a,t,"triangle",170,120,0.22,0.09); return; }
+  if(kind==="click") noiseHit(a,t,"bandpass",3200*v,1.6,0.5,0.03);
+  else if(kind==="soft") tone(a,t,"sine",620*v,420*v,0.16,0.05);
+  else if(kind==="type"){ noiseHit(a,t,"highpass",1800*v,0.7,0.35,0.025); tone(a,t,"sine",140*v,70,0.3,0.05); }
+}
+function keySound(bad){ if(cfg.sound&&cfg.sound!=="off"){ try{ playSound(cfg.sound,bad); }catch(e){} } }
 
 /* ============ العرض ============ */
 let caretIdle;
@@ -500,9 +534,9 @@ function finish(){
   showResults(rr);
   ti.blur(); updateKb();
 }
-const SRC_NAME=EN?{masry:"Egyptian proverbs",saudi:"Saudi proverbs",kalam:"Egyptian Arabic",aflam:"Films",hawadit:"Folk tales",hekam:"Wisdom",sheer:"Poetry",tashkeel:"Diacritics",mix:"Mix",fav:"Favorites",words:"Words",en:"English quotes",quran:"Quran",practice:"Practice",custom:"Your text"}
-  :{masry:"أمثال مصرية",saudi:"أمثال سعودية",kalam:"كلام مصري",aflam:"أفلام",hawadit:"حواديت",hekam:"حكم وتراث",sheer:"شعر",tashkeel:"تشكيل",mix:"مكس",fav:"مفضلتي",words:"كلمات",en:"إنجليزي",quran:"قرآن",practice:"تمرين",custom:"نصك"};
-const PRACTICE_LBL=L("تمرين على الكلمات اللي غلطت فيها","Practice on the words you missed");
+const SRC_NAME=EN?{masry:"Egyptian proverbs",saudi:"Saudi proverbs",kalam:"Egyptian Arabic",aflam:"Films",hawadit:"Folk tales",hekam:"Wisdom",sheer:"Poetry",tashkeel:"Diacritics",mix:"Mix",fav:"Favorites",words:"Random words",en:"English quotes",quran:"Quran",practice:"Practice",custom:"Your text"}
+  :{masry:"أمثال مصرية",saudi:"أمثال سعودية",kalam:"كلام مصري",aflam:"أفلام",hawadit:"حواديت",hekam:"حكم وتراث",sheer:"شعر",tashkeel:"تشكيل",mix:"مكس",fav:"مفضلتي",words:"كلمات عشوائية",en:"إنجليزي",quran:"قرآن",practice:"تمرين",custom:"نصك"};
+const PRACTICE_LBL=L("تمرين على الكلمات الغلط والبطيئة","Practice on missed and slow words");
 /* اسم الاختبار، بيتحسب من نوعه عشان يظهر بلغة الصفحة */
 function labelFor(mode,n,src,tk){
   if(mode==="practice") return PRACTICE_LBL;
@@ -536,16 +570,17 @@ function showResults(r){
     <div class="small">
       <div><div class="stat"><div class="lbl">${L("السرعة الخام","raw speed")}</div></div><div class="v">${AR_NUM(Math.round(r.raw))}</div></div>
       <div><div class="stat"><div class="lbl">${L("الحروف: صح / غلط / زيادة / ناقصة","characters: correct / wrong / extra / missed")}</div></div><div class="v">${AR_NUM(r.c)} <i>/</i> ${AR_NUM(r.b)} <i>/</i> ${AR_NUM(r.x)} <i>/</i> ${AR_NUM(r.m)}</div></div>
+      ${(()=>{const k=consistency();return k===null?"":`<div title="${L("سرعتك كانت ثابتة قد إيه من أول الاختبار لآخره. كل ما الرقم يعلى، كل ما إيقاعك كان منتظم أكتر","How steady your speed was from start to finish. Higher means a more even rhythm")}"><div class="stat"><div class="lbl">${L("الثبات","consistency")}</div></div><div class="v">${AR_NUM(k)}${PCT}</div></div>`;})()}
       <div><div class="stat"><div class="lbl">${L("الوقت","time")}</div></div><div class="v">${AR_NUM(Math.round(r.el))} <i>${L("ث","s")}</i></div></div>
       <div><div class="stat"><div class="lbl">${L("الاختبار","test")}</div></div><div class="v" style="font-size:16px">${esc(modeLabel())}</div></div>
     </div>
     ${q}
-    ${(()=>{const mw=missedWords();return mw.length?`<div class="missline" dir="${T.dir}">${L("غلطت في:","You missed:")} ${mw.map(w=>`<span>${esc(w)}</span>`).join("")}</div>`:"";})()}
+    ${wordHistHTML()}
     ${loginNudge()?`<div class="loginline" id="loginline" role="note"><span>${EN?`You have ${getHist().length} ${getHist().length===1?"test":"tests"} saved in this browser only. Sign in to keep your results and progress in your account and follow them on any device.`:`${getHist().length===1?"عندك اختبار واحد محفوظ":`عندك ${AR_NUM(getHist().length)} اختبار محفوظين`} على المتصفح ده بس. سجّل دخول عشان نتايجك وتطورك يتحفظوا في حسابك، وتتابعهم من أي جهاز.`}</span><span class="lbtns"><button type="button" class="pri" id="b-login">${L("سجّل دخول","Sign in")}</button><button type="button" class="later" id="b-later">${L("مش دلوقتي","Not now")}</button></span></div>`
     :(getHist().length%5===0&&getHist().length>0)?`<div class="supline">${L("عجبك طقطقة؟","Enjoying Taqtaqa?")} <button type="button" id="b-sup">${L("ادعمه بمشاركة أو نجمة","Support it with a share or a star")}</button></div>`:""}
     <div class="actions">
       <button type="button" class="primary" id="b-new">${L("النص اللي بعده","Next text")}<kbd>Tab</kbd></button>
-      ${missedWords().length?`<button type="button" class="practact" id="b-pract">${L("اتمرن على الكلمات دي","Practice these words")} (${AR_NUM(missedWords().length)})</button>`:""}
+      ${hardWords().length?`<button type="button" class="practact" id="b-pract">${L("اتمرن على الغلط والبطيء","Practice missed and slow words")} (${AR_NUM(hardWords().length)})</button>`:""}
       <button type="button" class="shareact" id="b-share">${L("شارك نتيجتك","Share your result")}</button>
       <button type="button" id="b-lb">${L("الترتيب الأسبوعي","Weekly leaderboard")}</button>
       <button type="button" id="b-same">${L("نفس النص تاني","Same text again")}<kbd>Shift+Enter</kbd></button>
@@ -557,6 +592,7 @@ function showResults(r){
   $("b-share").onclick=()=>shareResult(r);
   $("b-lb").onclick=()=>openHistory("lb");
   if($("b-pract")) $("b-pract").onclick=practiceMissed;
+  wireWordHist();
   $("b-same").onclick=()=>go(0);
   $("b-prev").onclick=()=>go(-1);
   if($("b-fav")){ $("b-fav").onclick=()=>toggleFav(curQuote()); paintFav(); }
@@ -572,17 +608,64 @@ function loginNudge(){
   let later=0; try{later=+localStorage.getItem("tq-login-later")||0;}catch(e){}
   return Date.now()>later;
 }
-/* ============ تمرين على الكلمات اللي غلطت فيها ============ */
-function missedWords(){
+/* ============ الثبات وسرعة كل كلمة ============ */
+/* الثبات زي Monkeytype: بيتحسب من السرعة الخام كل ثانية، وكل ما السرعة تتغير أقل، الرقم يعلى */
+function consistency(){
+  const v=(T.samples||[]).map(x=>x.raw).filter(x=>isFinite(x));
+  if(v.length<3) return null;
+  const m=v.reduce((a,b)=>a+b,0)/v.length; if(m<=0) return null;
+  const cv=Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length)/m;
+  return Math.max(0,Math.round(100*(1-Math.tanh(cv+cv**3/3+cv**5/5))));
+}
+/* سرعة كل كلمة اتكتبت: من آخر كلمة قبلها لحد المسافة اللي بعدها */
+function wordStats(){
+  if(!T||!T.wt) return [];
+  const out=[]; let prev=0;
+  for(let i=0;i<T.words.length;i++){
+    const end=T.wt[i]; if(end===undefined) break;
+    const dur=end-prev; prev=end;
+    const n=T.words[i].length+(i<T.words.length-1?1:0);
+    out.push({i,w:T.words[i],ok:wordCorrect(i),wpm:dur>40?n/5/(dur/60000):null});
+  }
+  return out;
+}
+/* الكلمات البطيئة: الصح اللي سرعتها أقل من ٧٠٪ من النص (الوسيط) */
+function slowSet(st){
+  const sp=st.filter(x=>x.wpm!==null).map(x=>x.wpm).sort((a,b)=>a-b); if(sp.length<5) return new Set();
+  const med=sp[Math.floor(sp.length/2)];
+  return new Set(st.filter(x=>x.ok&&x.wpm!==null&&x.wpm<med*0.7&&x.w.length>1).map(x=>x.i));
+}
+function wordHistHTML(){
+  const st=wordStats(); if(!st.length) return "";
+  const slow=slowSet(st), hasE=st.some(x=>!x.ok), hasS=slow.size>0;
+  const tip=EN?"Hover or tap a word to see your speed on it":"وقّف بالماوس أو دوس على أي كلمة تعرف سرعتك فيها";
+  return `<div class="wordhist"><div class="whead"><b>${L("الكلمات","Words")}</b>
+    ${hasE||hasS?`<span class="wleg">${hasE?`<span><i class="le"></i>${L("غلط","missed")}</span>`:""}${hasS?`<span><i class="ls"></i>${L("أبطأ من سرعتك","slower than usual")}</span>`:""}</span>`:""}</div>
+    <div class="wlist" id="wlist" dir="${T.dir}">${st.map(x=>`<span data-i="${x.i}" class="${!x.ok?"e":slow.has(x.i)?"s":""}">${esc(x.w)}</span>`).join("")}</div>
+    <div class="wcap" id="wcap" aria-live="polite">${tip}</div></div>`;
+}
+function wireWordHist(){
+  const W=$("wlist"); if(!W) return;
+  const st=wordStats(), show=e=>{ const sp=e.target.closest("span[data-i]"); if(!sp) return;
+    W.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel")); sp.classList.add("sel");
+    const x=st[+sp.dataset.i]; if(!x) return;
+    const typed=T.typed[x.i]||"";
+    $("wcap").innerHTML=`<bdi>${esc(x.w)}</bdi>: ${x.wpm===null?"—":`<b>${AR_NUM(Math.round(x.wpm))}</b> ${WPM}`}${!x.ok?`${L("، كتبتها",", you typed")} <bdi>${esc(typed)||"—"}</bdi>`:""}`; };
+  W.addEventListener("mouseover",show); W.addEventListener("click",show);
+}
+/* ============ تمرين على الكلمات اللي غلطت فيها أو كانت بطيئة ============ */
+function hardWords(){
   /* آيات القرآن ما بنقطّعهاش ونلخبط كلماتها في تمرين */
   if(!T||!T.missed||(T.segs||[]).some(sg=>sg.q&&sg.q.quran)) return [];
-  const seen=new Set(), out=[];
-  [...T.missed].sort((a,b)=>a-b).forEach(i=>{ const w=T.words[i]; if(i<=T.idx&&w&&!seen.has(w)){ seen.add(w); out.push(w); } });
+  const seen=new Set(), out=[], add=i=>{ const w=T.words[i]; if(i<=T.idx&&w&&!seen.has(w)){ seen.add(w); out.push(w); } };
+  [...T.missed].sort((a,b)=>a-b).forEach(add);
+  const st=wordStats(), slow=slowSet(st);
+  st.filter(x=>slow.has(x.i)).sort((a,b)=>a.wpm-b.wpm).slice(0,8).forEach(x=>add(x.i));
   return out;
 }
 /* كل كلمة بتتكرر ٣ مرات (٥ لو كلمة أو اتنين بس)، متلخبطين ومن غير ما نفس الكلمة تيجي ورا بعضها */
 function practiceMissed(){
-  const mw=missedWords(); if(!mw.length) return;
+  const mw=hardWords(); if(!mw.length) return;
   const reps=mw.length<=2?5:3; let list=[];
   mw.forEach(w=>{ for(let k=0;k<reps;k++) list.push(w); });
   for(let tries=0;tries<30;tries++){ list=shuffle(list); if(list.every((w,i)=>!i||w!==list[i-1])) break; }
@@ -1249,6 +1332,9 @@ function addHist(r){
   /* الهدف اليومي: لو الاختبار ده كمّله، بنقولك */
   if(cfg.goal>0&&before<cfg.goal&&todayMins(a)>=cfg.goal) setTimeout(()=>toast(EN?`You hit today's goal: ${cfg.goal} minutes of typing.`:`خلّصت هدف النهارده: ${AR_NUM(cfg.goal)} دقايق كتابة.`),400);
   paintGoal();
+  /* أول اختبار في اليوم بيكمّل الأيام ورا بعض: بنقولك وصلت لكام */
+  const s0=streakDays(a.slice(0,-1)), s1=streakDays(a);
+  if(s1.n>=2&&s1.n>s0.n&&!(cfg.goal>0&&before<cfg.goal&&todayMins(a)>=cfg.goal)) setTimeout(()=>toast(EN?`${s1.n} days in a row. Keep it going tomorrow.`:`${AR_NUM(s1.n)} ${dayWord(s1.n)} ورا بعض. كمّل بكرة.`),400);
   try{window.dispatchEvent(new CustomEvent("tq:result",{detail:a[a.length-1]}));}catch(e){}
 }
 /* التاريخ مقسوم: كتابة العربي لوحدها والإنجليزي لوحده. والاختبارات القديمة بنعرف لغتها من القسم */
@@ -1365,7 +1451,7 @@ function renderHistory(){
   if($("hsecs")) $("hsecs").onclick=e=>{const b=e.target.closest(".hsec");if(!b)return;hSrc=hSrc===b.dataset.src?"all":b.dataset.src;hShown=30;renderHistory();};
   if($("hsecall")) $("hsecall").onclick=()=>{hSrc="all";hShown=30;renderHistory();};
   if($("hmore")) $("hmore").onclick=()=>{hShown+=30;renderHistory();};
-  $("hclear").onclick=()=>{ if(!hArmed){hArmed=true;renderHistory();return;} setHist([]); try{localStorage.removeItem("tq-pb");}catch(e){} hArmed=false; renderHistory(); showPB(); try{window.dispatchEvent(new Event("tq:clear"));}catch(e){} };
+  $("hclear").onclick=()=>{ if(!hArmed){hArmed=true;renderHistory();return;} setHist([]); try{localStorage.removeItem("tq-pb");}catch(e){} hArmed=false; renderHistory(); showPB(); paintGoal(); try{window.dispatchEvent(new Event("tq:clear"));}catch(e){} };
   /* خريطة الأيام بتفتح على الأسابيع الأخيرة لو الشاشة ضيقة */
   const cw=B.querySelector(".calwrap"); if(cw) cw.scrollLeft=EN?cw.scrollWidth:-cw.scrollWidth;
   if($("hweak")) $("hweak").onclick=()=>practiceKeys(weakKeys(V.langs[hLang]).filter(([c])=>!isMark(c)).slice(0,5).map(([c])=>c),hLang);
@@ -1435,6 +1521,7 @@ function practiceKeys(chars,lang){
 /* ============ الهدف اليومي ============ */
 /* دايرة صغيرة في الهيدر بتتملي على قد اللي كتبته النهارده */
 function paintGoal(){
+  paintStreak();
   const b=$("goalbtn"); if(!b) return;
   b.hidden=!(cfg.goal>0); if(b.hidden) return;
   const m=todayMins(), p=Math.min(1,m/cfg.goal), C=2*Math.PI*8;
@@ -1444,6 +1531,17 @@ function paintGoal(){
   b.title=t+L(" (اضغط عشان تغيّره)"," (click to change it)"); b.setAttribute("aria-label",t);
   b.querySelector(".gt").textContent=p>=1?"✓":AR_NUM(Math.floor(m));
 }
+/* الأيام ورا بعض: بتظهر في الهيدر من يومين وطالع، وباهتة لو لسه ما كتبتش النهارده */
+function paintStreak(){
+  const b=$("streak"); if(!b) return;
+  const a=getHist(), st=streakDays(a), today=dayKey(Date.now()), done=a.some(h=>dayKey(h.t)===today);
+  b.hidden=st.n<2; if(b.hidden) return;
+  b.classList.toggle("todo",!done);
+  b.querySelector(".sn").textContent=AR_NUM(st.n);
+  const t=EN?`${st.n} days in a row`+(done?"":". Type something today to keep it going"):`${AR_NUM(st.n)} ${dayWord(st.n)} ورا بعض`+(done?"":". اكتب النهارده عشان ما تقطعهاش");
+  b.title=t; b.setAttribute("aria-label",t);
+}
+if($("streak")) $("streak").onclick=()=>openHistory();
 /* اسم الاختبار في التاريخ بلغة الصفحة، حتى لو اتعمل من الصفحة التانية */
 function histLabel(h){
   if(!h.mode||h.n===undefined||!h.src) return esc(h.label||"");
@@ -1593,7 +1691,10 @@ function syncConfig(){
   if(cfg.qlen!=="all"&&!counts[cfg.qlen]) cfg.qlen="all";
   document.querySelectorAll("#g-qlen button").forEach(b=>{ const v=b.dataset.v; if(v!=="all"){ b.disabled=!counts[v]; b.title=counts[v]?(EN?counts[v]+" texts":AR_NUM(counts[v])+" نص"):L("مفيش نصوص بالطول ده هنا","No texts of this length here"); } b.classList.toggle("on",cfg.qlen===v); });
   $("g-time").hidden=cfg.mode!=="time"; $("g-words").hidden=cfg.mode!=="words"; $("g-qlen").hidden=cfg.mode!=="quote";
-  document.querySelector('.group[data-k="src"] button[data-v="words"]').disabled=cfg.mode==="quote";
+  /* «كلمات عشوائية» مالهاش اقتباس، فبتستخبى في وضع الاقتباس بدل ما تفضل باهتة */
+  document.querySelector('.group[data-k="src"] button[data-v="words"]').hidden=cfg.mode==="quote";
+  /* الإيدين جزء من الكيبورد، فمن غيره ما ينفعوش */
+  document.querySelector('#setmenu .tog[data-t="hands"]').disabled=!cfg.kb;
   $("kbwrap").hidden=!cfg.kb;
   $("setbadge").hidden=!cfg.tashkeel;
   const de=document.documentElement;
@@ -1608,6 +1709,7 @@ function onConfigClick(e){
   else if(b.dataset.t){ cfg[b.dataset.t]=!cfg[b.dataset.t]; }
   saveCfg(); syncConfig(); b.blur();
   if(g&&g.dataset.k==="goal"){ paintGoal(); if(T&&!T.done) focusInput(); return; }
+  if(g&&g.dataset.k==="sound"){ playSound(cfg.sound,false); setTimeout(()=>playSound(cfg.sound,false),140); return; }
   if(b.dataset.t==="pace"){ if(T&&!T.done){ showLastRun(); placeGhost(); runGhost(); focusInput(); } return; }
   if(b.dataset.t==="kb"||b.dataset.t==="hands"){ requestAnimationFrame(()=>{ handsLayout(); updateKb(); }); if(T&&!T.done) focusInput(); return; }
   if(g&&(g.dataset.k==="tsize")){ if(T&&!T.done) requestAnimationFrame(()=>{refresh();focusInput();}); else if(T&&T.done) drawChart(); return; }
@@ -1744,11 +1846,11 @@ $("g-os").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!
 const TOUR=EN?[
   {sel:null,t:"Welcome to Taqtaqa",b:"A place to practice typing in Arabic on real Egyptian and Saudi proverbs, film lines, folk tales and poetry. Here's a one-minute tour."},
   {sel:"#slab",t:"Type what you see",b:'Just start typing, and the timer starts with your first letter. Correct letters turn white, mistakes turn red. <span class="k2">Space</span> moves to the next word, and <span class="k2">⌫</span> deletes.'},
-  {sel:'.config .group[data-k="src"]',t:"Pick your texts",b:"Egyptian and Saudi proverbs, Egyptian Arabic, film lines, folk tales, wisdom, verses from the Quran, poetry, or Mix. Words gives you single words, and English has English quotes."},
+  {sel:'.config .group[data-k="src"]',t:"Pick your texts",b:"Egyptian and Saudi proverbs, Egyptian Arabic, film lines, folk tales, wisdom, verses from the Quran, poetry, or Mix. Random words gives you loose words with no sentences, and English has English quotes."},
   {sel:"#favhbtn",t:"Favorites",b:"Texts you saved with the Save button under the text. Click it to type from them, and click again to go back."},
   {sel:'.config .group[data-k="mode"]',t:"Pick a test type",b:"<b>Time:</b> type as much as you can in a number of seconds.<br><b>Words:</b> finish a set number of words.<br><b>Quote:</b> one full text from start to end."},
   {sel:()=>["#g-time","#g-words","#g-qlen"].map(s=>$(s.slice(1))).find(e=>e&&!e.hidden),t:"Pick the length",b:"Set the seconds, the word count, or the quote length, depending on the test type."},
-  {sel:"#setbtn",t:"Settings",b:"<ul><li><b>Diacritics:</b> every Arabic text shows simple marks that you type too.</li><li><b>Lenient hamza:</b> أ, إ and آ count as ا.</li><li><b>Punctuation</b> and the <b>keyboard</b>.</li><li><b>Text font</b> and <b>size</b>.</li></ul>"},
+  {sel:"#setbtn",t:"Settings",b:"<ul><li><b>Text:</b> diacritics, punctuation, and counting look-alike letters (like أ and ا, or ة and ه) as the same.</li><li><b>While you type:</b> the keyboard and hands, and a caret moving at your last-time speed.</li><li><b>Typing sound</b>, <b>text font and size</b>, and your <b>daily goal</b>.</li></ul>"},
   {sel:"#kbwrap",t:"On-screen keyboard",b:"The key you need to press lights up, and so does Shift when you need it. The hands show where your fingers rest, and the finger that should press the key moves to it. Above it you can pick the Windows or Mac Arabic layout."},
   {sel:"#histbtn",t:"History",b:"Every test is saved here with your speed and accuracy, plus a chart of how you're improving."},
   {sel:"#themebtn",t:"Themes",b:'More than 100 dark and light themes. You can also open them with <span class="k2">Ctrl</span>+<span class="k2">Shift</span>+<span class="k2">P</span>.'},
@@ -1756,11 +1858,11 @@ const TOUR=EN?[
 ]:[
   {sel:null,t:"أهلا بيك في طقطقة",b:"موقع تتمرن فيه على الكتابة بالعربي على أمثال مصرية، وجمل من الأفلام، وحواديت، وشعر. خلينا نوريك الموقع في دقيقة."},
   {sel:"#slab",t:"اكتب اللي قدامك",b:'ابدأ اكتب على طول، والوقت بيبدأ مع أول حرف. الحرف الصح بيبقى أبيض، والغلط أحمر. <span class="k2">مسافة</span> بتنقلك للكلمة اللي بعدها، و<span class="k2">⌫</span> بيمسح.'},
-  {sel:'.config .group[data-k="src"]',t:"اختار النصوص",b:"أمثال مصرية وسعودية، كلام مصري، أفلام، حواديت، حكم، آيات من القرآن، شعر، أو «مكس» من كله. و«كلمات» بيجيبلك كلمات لوحدها، و«إنجليزي» فيه اقتباسات بالإنجليزي."},
+  {sel:'.config .group[data-k="src"]',t:"اختار النصوص",b:"أمثال مصرية وسعودية، كلام مصري، أفلام، حواديت، حكم، آيات من القرآن، شعر، أو «مكس» من كله. و«كلمات عشوائية» بيجيبلك كلمات متفرقة من غير جمل، و«إنجليزي» فيه اقتباسات بالإنجليزي."},
   {sel:"#favhbtn",t:"مفضلتي",b:"النصوص اللي حفظتها بزرار «احفظ» اللي تحت النص. دوس عليه عشان تكتب منها، ودوس تاني عشان ترجع."},
   {sel:'.config .group[data-k="mode"]',t:"اختار طريقة الاختبار",b:"<b>وقت:</b> اكتب أكتر ما تقدر في عدد ثواني.<br><b>عدد كلمات:</b> خلّص عدد كلمات معين.<br><b>اقتباس:</b> نص واحد كامل من أوله لآخره."},
   {sel:()=>["#g-time","#g-words","#g-qlen"].map(s=>$(s.slice(1))).find(e=>e&&!e.hidden),t:"اختار المدة أو الطول",b:"هنا بتحدد عدد الثواني، أو عدد الكلمات، أو طول الاقتباس، على حسب الطريقة اللي اخترتها."},
-  {sel:"#setbtn",t:"الإعدادات",b:"<ul><li><b>التشكيل:</b> كل النصوص بتظهر بحركات بسيطة ولازم تكتبها.</li><li><b>تساهل في الهمزات:</b> أ وإ وآ بتتحسب ا.</li><li><b>علامات الترقيم</b> و<b>الكيبورد</b>.</li><li><b>خط النص</b> و<b>حجمه</b>.</li></ul>"},
+  {sel:"#setbtn",t:"الإعدادات",b:"<ul><li><b>النص:</b> التشكيل، وعلامات الترقيم، وإن الحروف اللي شبه بعض (زي أ وا، وة وه) تتحسب واحد.</li><li><b>وانت بتكتب:</b> الكيبورد والإيدين، ومؤشر بيمشي بسرعتك آخر مرة.</li><li><b>صوت الكتابة</b>، و<b>خط النص وحجمه</b>، و<b>الهدف اليومي</b>.</li></ul>"},
   {sel:"#kbwrap",t:"الكيبورد اللي على الشاشة",b:"الزرار اللي عليك تدوسه بيتلوّن، ولو محتاج Shift بينوّره كمان. والإيدين بيوروك تحط صوابعك فين، والصباع اللي المفروض يدوس بيتحرك للزرار. ومن فوقه تختار ترتيب ويندوز أو ماك."},
   {sel:"#histbtn",t:"تاريخك",b:"كل اختبار بيتحفظ هنا بسرعتك ودقتك، ومعاه رسمة بتوضح بتتحسن ازاي."},
   {sel:"#themebtn",t:"الثيمات",b:'أكتر من ١٠٠ ثيم، غامق وفاتح. تقدر تفتحها كمان بـ <span class="k2">Ctrl</span>+<span class="k2">Shift</span>+<span class="k2">P</span>.'},
