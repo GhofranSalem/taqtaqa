@@ -113,7 +113,7 @@ function lenCat(t){const n=t.replace(TASHKEEL,"").length;return n<70?"s":n<180?"
 /* شنطة بتلف على كل النصوص قبل ما تكرر */
 const bags={};
 function draw(key,list){
-  /* نصك بيمشي بالترتيب: فقرة ورا فقرة، مش عشوائي */
+  /* «نص من عندك» بيمشي بالترتيب: فقرة ورا فقرة، مش عشوائي */
   if(/^(q|stream)-custom/.test(key)){ const i=(bags[key]||0)%list.length; bags[key]=i+1; return list[i]; }
   let b=bags[key]; if(!b||!b.length) b=bags[key]=shuffle(list);
   return b.pop();
@@ -535,7 +535,7 @@ function finish(){
   ti.blur(); updateKb();
 }
 const SRC_NAME=EN?{masry:"Egyptian proverbs",saudi:"Saudi proverbs",kalam:"Egyptian Arabic",aflam:"Films",hawadit:"Folk tales",hekam:"Wisdom",sheer:"Poetry",tashkeel:"Diacritics",mix:"Mix",fav:"Favorites",words:"Random words",en:"English quotes",quran:"Quran",practice:"Practice",custom:"Your text"}
-  :{masry:"أمثال مصرية",saudi:"أمثال سعودية",kalam:"كلام مصري",aflam:"أفلام",hawadit:"حواديت",hekam:"حكم وتراث",sheer:"شعر",tashkeel:"تشكيل",mix:"مكس",fav:"مفضلتي",words:"كلمات عشوائية",en:"إنجليزي",quran:"قرآن",practice:"تمرين",custom:"نصك"};
+  :{masry:"أمثال مصرية",saudi:"أمثال سعودية",kalam:"كلام مصري",aflam:"أفلام",hawadit:"حواديت",hekam:"حكم وتراث",sheer:"شعر",tashkeel:"تشكيل",mix:"مكس",fav:"مفضلتي",words:"كلمات عشوائية",en:"إنجليزي",quran:"قرآن",practice:"تمرين",custom:"نص من عندك"};
 const PRACTICE_LBL=L("تمرين على الكلمات الغلط والبطيئة","Practice on missed and slow words");
 /* اسم الاختبار، بيتحسب من نوعه عشان يظهر بلغة الصفحة */
 function labelFor(mode,n,src,tk){
@@ -1153,7 +1153,7 @@ const isLatin=t=>(t.match(/[A-Za-z]/g)||[]).length>(t.match(/[\u0600-\u06FF]/g)|
 function customQuotes(){
   const t=getCustom(); if(!t) return [];
   return t.split(/\n\s*\n/).map(p=>p.replace(/\s+/g," ").trim()).filter(p=>p.length>1)
-    .map(p=>({t:p,s:L("نصك","Your text"),tk:true,en:isLatin(p),custom:true}));
+    .map(p=>({t:p,s:L("نص من عندك","Your text"),tk:true,en:isLatin(p),custom:true}));
 }
 (function(){
   const M=document.createElement("div");
@@ -1703,7 +1703,7 @@ function syncConfig(){
 function onConfigClick(e){
   const b=e.target.closest("button"); if(!b||b.disabled||b.id==="setbtn"||b.id==="fontbtn") return;
   const g=b.closest(".group[data-k]");
-  /* «نصك» بيفتح نافذة تكتب أو تلصق فيها النص، والقسم بيتغير لما تدوس «ابدأ» */
+  /* «نص من عندك» بيفتح نافذة تكتب أو تلصق فيها النص، والقسم بيتغير لما تدوس «ابدأ» */
   if(g&&g.dataset.k==="src"&&b.dataset.v==="custom"){ b.blur(); openCustom(); return; }
   if(g){ const k=g.dataset.k; cfg[k]=(k==="time"||k==="words"||k==="goal")?+b.dataset.v:b.dataset.v; }
   else if(b.dataset.t){ cfg[b.dataset.t]=!cfg[b.dataset.t]; }

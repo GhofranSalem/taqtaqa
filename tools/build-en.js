@@ -57,7 +57,7 @@ const T = [
   ['title="اقتباسات بالإنجليزي">إنجليزي<', 'title="Quotes in English">English<'],
   ['class="gs" data-v="mix" title="خليط من الأقسام العربي كلها، من غير القرآن">مكس<', 'class="gs" data-v="mix" title="A blend of all the Arabic sections except the Quran">Mix<'],
   ['data-v="words" title="كلمات متفرقة من غير جمل">كلمات عشوائية<', 'data-v="words" title="Loose words with no sentences">Random words<'],
-  ['title="اكتب أو الصق نص من عندك">نصك<', 'title="Type or paste your own text">Your text<'],
+  ['title="اكتب أو الصق أي نص وتمرن عليه">نص من عندك<', 'title="Type or paste your own text">Your text<'],
   ['id="cedit" hidden>عدّل النص<', 'id="cedit" hidden>Edit text<'],
   ['title="بلّغ عن غلطة في النص ده">غلطة؟<', 'title="Report a problem with this text">Report<'],
   ['>وقت<', '>Time<'],
