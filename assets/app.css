@@ -114,7 +114,13 @@ header .authbtn .av{width:26px;height:26px}
 /* ============ شريط الإعدادات ============ */
 .config{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;align-items:center;background:var(--panel);border-radius:10px;padding:6px 10px}
 .group{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;align-items:center}
-.group + .group{border-inline-start:1px solid var(--line);padding-inline-start:14px}
+.group + .group{border-inline-start:1px solid color-mix(in srgb,var(--sub) 35%,transparent);padding-inline-start:14px}
+/* الأقسام في سطر لوحدها، وتحتها طريقة الاختبار ومدته والإعدادات.
+   والأقسام نفسها متقسمة بخط رفيع: العربي، وبعده مكس وكلمات عشوائية، وبعده الإنجليزي، وبعده نصك */
+.config .group[data-k="src"]{width:100%}
+.config .group[data-k="mode"]{border-inline-start:0;padding-inline-start:0}
+.config .group[data-k="src"] .gs{margin-inline-start:9px;position:relative}
+.config .group[data-k="src"] .gs::before{content:"";position:absolute;inset-inline-start:-6px;top:22%;bottom:22%;border-inline-start:1px solid color-mix(in srgb,var(--sub) 45%,transparent)}
 .setbtn{font:inherit;font-size:13.5px;line-height:1.5;background:none;border:0;color:var(--sub);padding:5px 9px;border-radius:6px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .setbtn:hover,.setbtn[aria-expanded="true"]{color:var(--fg)}
 .setbtn .badge{font-size:11.5px;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:1px 8px}
@@ -535,6 +541,10 @@ body.typing .kb .k:not(.next){opacity:.45}
   .config .group[data-k="src"]{width:100%;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to left,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(to left,transparent,#000 18px,#000 calc(100% - 18px),transparent);padding-inline:10px}
   .config .group[data-k="src"]::-webkit-scrollbar{display:none}
   .config .group[data-k="src"] button{white-space:nowrap;flex:none}
+  /* الموبايل: الإعدادات جنب طريقة الاختبار، عشان الشريط يبقى ٣ سطور بدل ٤ */
+  .config .group[data-k="mode"]{order:1}
+  .config .group:has(#setbtn){order:2}
+  .config #g-time,.config #g-words,.config #g-qlen{order:3}
   .results{grid-template-columns:minmax(0,1fr)}
   .big{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px 28px}
   .big .avg10,.big .vslast,.big .newpb{flex-basis:100%}

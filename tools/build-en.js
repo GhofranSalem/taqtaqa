@@ -55,7 +55,7 @@ const T = [
   ['>شعر<', '>Poetry<'],
   ['title="آيات من القرآن الكريم">قرآن<', 'title="Verses from the Quran">Quran<'],
   ['title="اقتباسات بالإنجليزي">إنجليزي<', 'title="Quotes in English">English<'],
-  ['>مكس<', '>Mix<'],
+  ['class="gs" data-v="mix" title="خليط من الأقسام العربي كلها، من غير القرآن">مكس<', 'class="gs" data-v="mix" title="A blend of all the Arabic sections except the Quran">Mix<'],
   ['data-v="words" title="كلمات متفرقة من غير جمل">كلمات عشوائية<', 'data-v="words" title="Loose words with no sentences">Random words<'],
   ['title="اكتب أو الصق نص من عندك">نصك<', 'title="Type or paste your own text">Your text<'],
   ['id="cedit" hidden>عدّل النص<', 'id="cedit" hidden>Edit text<'],

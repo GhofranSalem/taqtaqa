@@ -20,7 +20,7 @@
       ["رقم «الثبات» في النتيجة: بيقولك سرعتك كانت منتظمة قد إيه من أول الاختبار لآخره", "A new consistency number on the results screen shows how steady your speed was from start to finish"],
       ["صوت للكتابة: اختار من الإعدادات بين طقطقة وهادي وآلة كاتبة، والغلط ليه صوت مختلف", "Typing sounds: choose Click, Soft or Typewriter in Settings, with a different sound for mistakes"],
       ["الأيام اللي اتمرنت فيها ورا بعض بقت باينة فوق جنب الهدف اليومي، وبنقولك لما تزيد يوم", "Your practice streak now shows at the top next to the daily goal, and we let you know each time it grows"],
-      ["الإعدادات اترتبت في أقسام أوضح، و«كلمات» بقى اسمه «كلمات عشوائية» عشان ما يتلخبطش مع «عدد كلمات»", "Settings are grouped more clearly, and Words is now Random words so it isn't confused with the Words mode"]
+      ["الإعدادات والأقسام اترتبت بشكل أوضح: النصوص العربي مع بعض، وبعدها مكس وكلمات عشوائية، وبعدها الإنجليزي ونصك. و«كلمات» بقى اسمه «كلمات عشوائية» عشان ما يتلخبطش مع «عدد كلمات»", "Settings and sections are laid out more clearly: the Arabic texts together, then Mix and Random words, then English and Your text. Words is now Random words so it isn't confused with the Words mode"]
     ]},
     { v: "0.6.2", d: "2026-11-14", items: [
       ["حفظ إعداداتك في حسابك بقى مضمون أكتر: اللي تغيّره على جهاز بيوصل للجهاز التاني حتى لو قفلت التاب على طول، ومدة الاختبار وعدد الكلمات بقوا بيتحفظوا كمان", "Saving your settings to your account is more reliable: changes reach your other devices even if you close the tab right away, and test duration and word count are saved too"],
