@@ -28,6 +28,7 @@
 | `bot.js` | بوت تليجرام @taqtaqaclubbot لجروب @taqtaqaclub: ترحيب، سبام، المشاكل للأدمن، أسئلة، وأوائل الأسبوع كل سبت (cron) |
 | `sw.js` | التشغيل من غير نت |
 | `wrangler.jsonc` | إعدادات Cloudflare: الدومين، Rate limits، KV للبوت، Durable Object للإحصائيات، cron |
+| `sitemap.xml`، `tools/sitemap.js` | الصفحات لجوجل. `lastmod` بيتحدّث لوحده في النشر من تاريخ آخر commit لملفات كل صفحة. أي صفحة جديدة تتضاف في الاتنين |
 | `.assetsignore` | ملفات ما تتنشرش على الموقع (worker.js, bot.js, stats.js, ...). أي ملف سيرفر جديد لازم يتضاف هنا |
 
 ## قبل أي نشر
