@@ -12,6 +12,8 @@ const DEF = {src:"masry",mode:"time",time:30,words:25,qlen:"all",lenient:true,pu
 let cfg = Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem("tq-cfg")||"null"); if(s) cfg=Object.assign(cfg,s);}catch(e){}
 if(cfg.src==="tashkeel") cfg.src="mix";
+/* قسم «أمثال سعودية» اتشال، فاللي كان واقف عليه بيروح للأمثال المصرية */
+if(cfg.src==="saudi") cfg.src="masry";
 if(!cfg.theme) cfg.theme="vesper";
 /* silent: تغيير عملناه احنا لوحدنا (مش المستخدم)، فما يتبعتش للحساب */
 function saveCfg(silent){try{localStorage.setItem("tq-cfg",JSON.stringify(cfg));}catch(e){} if(silent) lastSync=JSON.stringify(pickSync()); else cfgChanged();}
@@ -81,10 +83,10 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+(d.getMonth()+1)
 function toast(msg){ document.querySelectorAll(".toast").forEach(x=>x.remove()); const d=document.createElement("div"); d.className="toast"; d.setAttribute("role","status"); d.textContent=msg; document.body.appendChild(d); setTimeout(()=>d.remove(),5000); }
 
 /* الأقسام العربي، واللي «مكس» بيجمع منها */
-const AR_CATS=["masry","saudi","kalam","aflam","hawadit","hekam","sheer"];
+/* الأقسام العربي اللي «مكس» و«كلمات عشوائية» بياخدوا منها. القرآن مش منها عن قصد */
+const AR_CATS=["masry","kalam","aflam","hawadit","hekam","sheer"];
 const CATS={
   masry:()=>MASRY.map(t=>({t,s:L("مثل شعبي مصري","Egyptian proverb"),tk:true})),
-  saudi:()=>SAUDI.map(t=>({t,s:L("مثل شعبي سعودي","Saudi proverb"),tk:true})),
   kalam:()=>KALAM.map(t=>({t,s:L("كلام مصري","Egyptian Arabic"),tk:true})).concat(MT_EGY.map(t=>({t,s:L("كلام مصري، من اقتباسات Monkeytype","Egyptian Arabic, from Monkeytype quotes"),tk:true}))),
   hawadit:()=>HAWADIT.map(([t,s])=>({t,s,tk:true})),
   aflam:()=>AFLAM.map(([t,f,a,y])=>({t,s:EN?`From the film ${f} (${y}), ${a}`:`فيلم ${f} (${y})، ${a}`,tk:true})),
@@ -534,6 +536,7 @@ function finish(){
   showResults(rr);
   ti.blur(); updateKb();
 }
+/* «saudi» فاضل هنا عشان الاختبارات القديمة في التاريخ تفضل باسمها، رغم إن القسم اتشال */
 const SRC_NAME=EN?{masry:"Egyptian proverbs",saudi:"Saudi proverbs",kalam:"Egyptian Arabic",aflam:"Films",hawadit:"Folk tales",hekam:"Wisdom",sheer:"Poetry",tashkeel:"Diacritics",mix:"Mix",fav:"Favorites",words:"Random words",en:"English quotes",quran:"Quran",practice:"Practice",custom:"Your text"}
   :{masry:"أمثال مصرية",saudi:"أمثال سعودية",kalam:"كلام مصري",aflam:"أفلام",hawadit:"حواديت",hekam:"حكم وتراث",sheer:"شعر",tashkeel:"تشكيل",mix:"مكس",fav:"مفضلتي",words:"كلمات عشوائية",en:"إنجليزي",quran:"قرآن",practice:"تمرين",custom:"نص من عندك"};
 const PRACTICE_LBL=L("تمرين على الكلمات الغلط والبطيئة","Practice on missed and slow words");
@@ -1844,9 +1847,9 @@ $("g-os").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!
 
 /* ============ جولة التعريف (أول مرة بس) ============ */
 const TOUR=EN?[
-  {sel:null,t:"Welcome to Taqtaqa",b:"A place to practice typing in Arabic on real Egyptian and Saudi proverbs, film lines, folk tales and poetry. Here's a one-minute tour."},
+  {sel:null,t:"Welcome to Taqtaqa",b:"A place to practice typing in Arabic on real Egyptian proverbs, film lines, folk tales and poetry. Here's a one-minute tour."},
   {sel:"#slab",t:"Type what you see",b:'Just start typing, and the timer starts with your first letter. Correct letters turn white, mistakes turn red. <span class="k2">Space</span> moves to the next word, and <span class="k2">⌫</span> deletes.'},
-  {sel:'.config .group[data-k="src"]',t:"Pick your texts",b:"Egyptian and Saudi proverbs, Egyptian Arabic, film lines, folk tales, wisdom, verses from the Quran, poetry, or Mix. Random words gives you loose words with no sentences, and English has English quotes."},
+  {sel:'.config .group[data-k="src"]',t:"Pick your texts",b:"Egyptian proverbs, Egyptian Arabic, film lines, folk tales, wisdom, verses from the Quran, poetry, or Mix. Random words gives you loose words with no sentences, and English has English quotes."},
   {sel:"#favhbtn",t:"Favorites",b:"Texts you saved with the Save button under the text. Click it to type from them, and click again to go back."},
   {sel:'.config .group[data-k="mode"]',t:"Pick a test type",b:"<b>Time:</b> type as much as you can in a number of seconds.<br><b>Words:</b> finish a set number of words.<br><b>Quote:</b> one full text from start to end."},
   {sel:()=>["#g-time","#g-words","#g-qlen"].map(s=>$(s.slice(1))).find(e=>e&&!e.hidden),t:"Pick the length",b:"Set the seconds, the word count, or the quote length, depending on the test type."},
@@ -1858,7 +1861,7 @@ const TOUR=EN?[
 ]:[
   {sel:null,t:"أهلا بيك في طقطقة",b:"موقع تتمرن فيه على الكتابة بالعربي على أمثال مصرية، وجمل من الأفلام، وحواديت، وشعر. خلينا نوريك الموقع في دقيقة."},
   {sel:"#slab",t:"اكتب اللي قدامك",b:'ابدأ اكتب على طول، والوقت بيبدأ مع أول حرف. الحرف الصح بيبقى أبيض، والغلط أحمر. <span class="k2">مسافة</span> بتنقلك للكلمة اللي بعدها، و<span class="k2">⌫</span> بيمسح.'},
-  {sel:'.config .group[data-k="src"]',t:"اختار النصوص",b:"أمثال مصرية وسعودية، كلام مصري، أفلام، حواديت، حكم، آيات من القرآن، شعر، أو «مكس» من كله. و«كلمات عشوائية» بيجيبلك كلمات متفرقة من غير جمل، و«إنجليزي» فيه اقتباسات بالإنجليزي."},
+  {sel:'.config .group[data-k="src"]',t:"اختار النصوص",b:"أمثال مصرية، كلام مصري، أفلام، حواديت، حكم، آيات من القرآن، شعر، أو «مكس» من كله. و«كلمات عشوائية» بيجيبلك كلمات متفرقة من غير جمل، و«إنجليزي» فيه اقتباسات بالإنجليزي."},
   {sel:"#favhbtn",t:"مفضلتي",b:"النصوص اللي حفظتها بزرار «احفظ» اللي تحت النص. دوس عليه عشان تكتب منها، ودوس تاني عشان ترجع."},
   {sel:'.config .group[data-k="mode"]',t:"اختار طريقة الاختبار",b:"<b>وقت:</b> اكتب أكتر ما تقدر في عدد ثواني.<br><b>عدد كلمات:</b> خلّص عدد كلمات معين.<br><b>اقتباس:</b> نص واحد كامل من أوله لآخره."},
   {sel:()=>["#g-time","#g-words","#g-qlen"].map(s=>$(s.slice(1))).find(e=>e&&!e.hidden),t:"اختار المدة أو الطول",b:"هنا بتحدد عدد الثواني، أو عدد الكلمات، أو طول الاقتباس، على حسب الطريقة اللي اخترتها."},
