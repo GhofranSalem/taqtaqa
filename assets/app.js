@@ -963,9 +963,16 @@ function handsTo(codes){
 }
 
 /* ============ الثيمات (من Monkeytype) ============ */
-const THEMES=MT.THEMES; /* [name, isDark, [bg,main,caret,sub,subAlt,text,error,errorExtra]] */
+/* ثيمات من عندنا: سويتش آند كاب بألوان اللوجو (البرتقاني #FF6A2B، والبرتقاني الغامق #C75322، والأسود #141518).
+   بتظهر أول القايمة بعد «طقطقة». لون الغلط وردي مايل للأحمر عشان ما يتلخبطش مع البرتقاني */
+const OWN_THEMES=[
+  ["switch_and_cap",true,["#141518","#ff6a2b","#ff6a2b","#6f727a","#1f2125","#f3efe9","#ff4f79","#b33a58"]],
+  ["switch_and_cap_light",false,["#faf6f2","#c75322","#ff6a2b","#8c8680","#efe5dc","#141518","#d1244f","#9c1d3d"]]
+];
+const OWN_NAMES={switch_and_cap:["سويتش آند كاب","Switch & Cap"],switch_and_cap_light:["سويتش آند كاب فاتح","Switch & Cap light"]};
+const THEMES=OWN_THEMES.concat(MT.THEMES); /* [name, isDark, [bg,main,caret,sub,subAlt,text,error,errorExtra]] */
 const VARS=["--bg","--panel","--fg","--sub","--dim","--accent","--caret","--accent-soft","--err","--err-dim","--line","--key","--key-fg","--key-edge","--scrim"];
-function prettyName(n){return (!EN&&AR_THEME[n])||n.replace(/_/g," ");}
+function prettyName(n){if(OWN_NAMES[n]) return OWN_NAMES[n][EN?1:0]; return (!EN&&AR_THEME[n])||n.replace(/_/g," ");}
 /* راحة العين: لو لون النص اللي لسه ما اتكتبش باهت أوي على الخلفية، بنقرّبه من لون النص لحد ما يبقى مقروء */
 function hexRgb(h){h=String(h).trim().replace("#","");if(h.length<6)h=h.split("").map(c=>c+c).join("");return [0,2,4].map(k=>parseInt(h.slice(k,k+2),16));}
 function relLum(rgb){const [r,g,b]=rgb.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);});return .2126*r+.7152*g+.0722*b;}
@@ -994,9 +1001,9 @@ function applyTheme(name){
 }
 function renderThemes(){
   const raw=$("tsearch").value.trim().toLowerCase(), q=raw.replace(/\s+/g,"_");
-  const list=THEMES.filter(t=>(cfg.tfilter==="all"||(cfg.tfilter==="dark")===t[1])&&(!q||t[0].includes(q)||prettyName(t[0]).includes(raw))).sort((a,b)=>prettyName(a[0]).localeCompare(prettyName(b[0]),EN?"en":"ar"));
+  const list=THEMES.filter(t=>(cfg.tfilter==="all"||(cfg.tfilter==="dark")===t[1])&&(!q||t[0].includes(q)||prettyName(t[0]).toLowerCase().includes(raw)||(OWN_NAMES[t[0]]&&OWN_NAMES[t[0]][1].toLowerCase().includes(raw)))).sort((a,b)=>(!!OWN_NAMES[b[0]]-!!OWN_NAMES[a[0]])||prettyName(a[0]).localeCompare(prettyName(b[0]),EN?"en":"ar"));
   const def=(!q&&cfg.tfilter!=="light")?`<button type="button" class="tcard${cfg.theme==="taqtaqa"?" cur":""}" data-name="taqtaqa" title="taqtaqa" style="background:#121b1b;color:#e8e2d3"><span>${L("طقطقة","Taqtaqa")}</span><span class="dots"><i style="background:#e2aa3f"></i><i style="background:#5d6c69"></i><i style="background:#e8e2d3"></i></span></button>`:"";
-  $("tgrid").innerHTML=def+list.map(t=>{const c=t[2];return `<button type="button" class="tcard${cfg.theme===t[0]?" cur":""}" data-name="${t[0]}" title="${t[0].replace(/_/g," ")}" style="background:${c[0]};color:${c[5]}"><span>${prettyName(t[0])}</span><span class="dots"><i style="background:${c[1]}"></i><i style="background:${c[3]}"></i><i style="background:${c[5]}"></i></span></button>`;}).join("");
+  $("tgrid").innerHTML=def+list.map(t=>{const c=t[2];return `<button type="button" class="tcard${cfg.theme===t[0]?" cur":""}" data-name="${t[0]}" title="${OWN_NAMES[t[0]]?OWN_NAMES[t[0]][1]:t[0].replace(/_/g," ")}" style="background:${c[0]};color:${c[5]}"><span>${prettyName(t[0])}</span><span class="dots"><i style="background:${c[1]}"></i><i style="background:${c[3]}"></i><i style="background:${c[5]}"></i></span></button>`;}).join("");
   $("tcount").textContent=EN?`${list.length} themes. Hover to preview before you pick.`:AR_NUM(list.length)+" ثيم، عدّي بالماوس عشان تشوفه قبل ما تختار";
   document.querySelectorAll("#g-tf button").forEach(b=>b.classList.toggle("on",b.dataset.v===cfg.tfilter));
 }
