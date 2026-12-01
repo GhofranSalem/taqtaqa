@@ -8,6 +8,7 @@
     if(!seen&&!matchMedia("(prefers-reduced-motion: reduce)").matches){ h.classList.add("intro"); setTimeout(function(){h.classList.remove("intro");},4000); } }catch(e){}
   /* بيطبّق الثيم قبل ما الصفحة تظهر، عشان ما يبانش الثيم القديم لحظة */
   var d=null; try{d=JSON.parse(localStorage.getItem("tq-tv")||"null");}catch(e){}
-  if(d===null) d={v:{"--bg":"#101010","--panel":"#1c1c1c","--fg":"#ffffff","--sub":"#a0a0a0","--dim":"#a0a0a0","--accent":"#ffc799","--caret":"#99ffe4","--accent-soft":"#ffc79924","--err":"#ff8080","--err-dim":"#b25959","--line":"#1c1c1c","--key":"#1c1c1c","--key-fg":"#ffffff","--key-edge":"rgba(0,0,0,.45)","--scrim":"rgba(0,0,0,.5)"},cs:"dark"};
+  /* أول زيارة: ثيم سويتش آند كاب (الثيم الأساسي في app.js). الألوان دي محسوبة بنفس applyTheme */
+  if(d===null) d={v:{"--bg":"#141518","--panel":"#1f2125","--fg":"#f3efe9","--sub":"#6f727a","--dim":"#6f727a","--accent":"#ff6a2b","--caret":"#ff6a2b","--accent-soft":"#ff6a2b24","--err":"#ff4f79","--err-dim":"#b33a58","--line":"#1f2125","--key":"#1f2125","--key-fg":"#f3efe9","--key-edge":"rgba(0,0,0,.45)","--scrim":"rgba(0,0,0,.5)"},cs:"dark"};
   if(d&&d.v){ var r=h.style; for(var k in d.v) if(/^--[\w-]+$/.test(k)) r.setProperty(k,String(d.v[k])); r.setProperty("color-scheme",d.cs==="light"?"light":"dark"); }
 })();
