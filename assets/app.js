@@ -272,10 +272,15 @@ function topGap(){
 }
 /* مكان العنصر جوّه الجزء الظاهر من الشاشة (في الموبايل الكيبورد بيصغّره، والصفحة ممكن تتزق لفوق) */
 function inView(r){ const vv=window.visualViewport; return {top:r.top-(vv?vv.offsetTop:0),bottom:r.bottom-(vv?vv.offsetTop:0),h:vv?vv.height:window.innerHeight}; }
+/* بتتحرك بنعومة وعلى قد اللي محتاجه بس: لو الكيبورد ناقصه حتة تحت، الصفحة بتطلع الحتة دي بس
+   (من غير ما النص يعدّي فوق). قبل كده كانت بتنط مرة واحدة لحد أول النص، فالشاشات الصغيرة كانت بتتهز مع أول حرف */
 function fitStage(){
-  const kw=$("kbwrap"), st=inView($("stage").getBoundingClientRect());
+  const kw=$("kbwrap"), st=inView($("stage").getBoundingClientRect()), gap=topGap();
   const bottom=cfg.kb&&!kw.hidden&&kw.offsetParent?inView(kw.getBoundingClientRect()).bottom:st.bottom;
-  if(st.top<topGap()-2||bottom>st.h) window.scrollBy({top:st.top-topGap(),behavior:"instant"});
+  let d=0;
+  if(st.top<gap-2) d=st.top-gap;
+  else if(bottom>st.h) d=Math.min(st.top-gap,bottom-st.h+12);
+  if(Math.abs(d)>2) window.scrollBy({top:d,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
 /* الموبايل: النص يفضل ظاهر تحت شريط الساعة، ولو الكيبورد غطّاه يطلع فوقه. بنظبط بعد ما الكيبورد يخلص فتح */
 function stageToTop(){
