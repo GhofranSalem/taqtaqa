@@ -15,6 +15,9 @@
   "use strict";
   var BETA = true;
   var CHANGES = [
+    { v: "0.7.1", d: "2026-12-01", items: [
+      ["قسم «أمثال سعودية» اتشال، واللي كان بيكتب فيه بيتنقل للأمثال المصرية", "The Saudi proverbs section was removed, and anyone who used it moves to Egyptian proverbs"]
+    ]},
     { v: "0.7.0", d: "2026-11-30", big: true, items: [
       ["سرعتك في كل كلمة: في النتيجة تقدر توقف أو تدوس على أي كلمة تعرف كتبتها بسرعة قد إيه، والكلمات البطيئة بيبقى تحتها خط، وزرار التمرين بقى بيجمعلك الكلمات الغلط والبطيئة مع بعض", "Your speed on every word: on the results screen, hover or tap any word to see how fast you typed it, slow words are underlined, and the practice button now gathers your missed and slow words together"],
       ["رقم «الثبات» في النتيجة: بيقولك سرعتك كانت منتظمة قد إيه من أول الاختبار لآخره", "A new consistency number on the results screen shows how steady your speed was from start to finish"],

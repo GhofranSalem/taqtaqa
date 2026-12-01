@@ -27,7 +27,7 @@ const AUTHOR = { name: "Ghofran Salem", email: ADMIN_EMAIL };
    s نص بس، ts [نص، مصدر]، aflam [نص، فيلم، ممثل، سنة]، quran [نص، سورة، من، لحد] (حذف بس).
    MT_EGY وMT_PD جوه سطر MT (من Monkeytype)، وبنعدّل ونحذف فيهم بس، والجديد بيروح للمخازن العادية */
 export const STORES = {
-  MASRY: "s", SAUDI: "s", KALAM: "s", MT_EGY: "s",
+  MASRY: "s", KALAM: "s", MT_EGY: "s",
   HAWADIT: "ts", HEKAM: "ts", SHEER: "ts", MT_PD: "ts", EN_QUOTES: "ts",
   AFLAM: "aflam", QURAN: "quran"
 };

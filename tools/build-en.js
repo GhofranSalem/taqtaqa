@@ -9,7 +9,7 @@ const root = path.join(__dirname, "..");
 let s = fs.readFileSync(path.join(root, "index.html"), "utf8");
 
 const SITE = "https://taqtaqa.com/en/";
-const DESC = "Taqtaqa is a free Arabic typing test and Arabic keyboard trainer. Type real Egyptian and Saudi proverbs, famous film lines, folk tales and poetry, with an on-screen Arabic keyboard, diacritics practice and English quotes.";
+const DESC = "Taqtaqa is a free Arabic typing test and Arabic keyboard trainer. Type real Egyptian proverbs, famous film lines, folk tales and poetry, with an on-screen Arabic keyboard, diacritics practice and English quotes.";
 
 /* [النص العربي، الترجمة]. كل سطر لازم يلاقي اللي يبدّله، وإلا السكريبت بيقف */
 const T = [
@@ -22,7 +22,7 @@ const T = [
   ['<meta property="og:title" content="طقطقة: اختبار سرعة الكتابة بالعربي">', '<meta property="og:title" content="Taqtaqa: Arabic typing test">'],
   ['<meta name="twitter:title" content="طقطقة: اختبار سرعة الكتابة بالعربي">', '<meta name="twitter:title" content="Taqtaqa: Arabic typing test">'],
   ['<meta property="og:image:alt" content="طقطقة: موقع تدريب على الكتابة بالعربي">', '<meta property="og:image:alt" content="Taqtaqa: Arabic typing practice">'],
-  ['طقطقة موقع مجاني تتعلم فيه الكتابة على الكيبورد العربي وتقيس سرعتك، على أمثال مصرية وسعودية وجمل من الأفلام وحواديت وشعر، ومعاها تدريب على التشكيل.', DESC],
+  ['طقطقة موقع مجاني تتعلم فيه الكتابة على الكيبورد العربي وتقيس سرعتك، على أمثال مصرية وجمل من الأفلام وحواديت وشعر، ومعاها تدريب على التشكيل.', DESC],
   ['<title>طقطقة Taqtaqa | اختبار سرعة الكتابة بالعربي وتعلم الكيبورد</title>', '<title>Taqtaqa | Arabic Typing Test and Arabic Keyboard Practice</title>'],
   /* الملفات من جذر الموقع، عشان الصفحة في فولدر en/ */
   ['href="manifest.webmanifest"', 'href="/manifest.webmanifest"'],
@@ -47,7 +47,6 @@ const T = [
   ['<span class="sr" id="tname">طقطقة</span>', '<span class="sr" id="tname">Taqtaqa</span>'],
   ['aria-label="إعدادات الاختبار"', 'aria-label="Test settings"'],
   ['>أمثال مصرية<', '>Egyptian proverbs<'],
-  ['>أمثال سعودية<', '>Saudi proverbs<'],
   ['>كلام مصري<', '>Egyptian Arabic<'],
   ['title="جمل مشهورة من أفلام مصرية">أفلام<', 'title="Famous lines from Egyptian films">Films<'],
   ['>حواديت<', '>Folk tales<'],
@@ -149,13 +148,13 @@ for (const [a, b] of T) {
 /* بيانات جوجل المنظمة */
 s = s.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, `<script type="application/ld+json">${JSON.stringify([
   { "@context": "https://schema.org", "@type": "WebPage", "@id": SITE, "url": SITE, "name": "Taqtaqa: Arabic Typing Test and Arabic Keyboard Practice", "inLanguage": "en", "about": { "@id": "https://taqtaqa.com/#app" }, "isPartOf": { "@id": "https://taqtaqa.com/#website" } },
-  { "@context": "https://schema.org", "@type": "WebApplication", "@id": "https://taqtaqa.com/#app", "name": "Taqtaqa", "alternateName": "طقطقة", "url": SITE, "description": DESC, "applicationCategory": "EducationalApplication", "operatingSystem": "Windows, macOS, iOS, Android, Linux", "inLanguage": ["en", "ar"], "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "image": "https://taqtaqa.com/og-2.png", "screenshot": "https://taqtaqa.com/screens/wide-1.png", "featureList": ["Arabic typing speed test by time or word count", "On-screen Arabic keyboard for Windows and Mac layouts", "Arabic diacritics (tashkeel) practice", "Egyptian and Saudi proverbs, film lines, folk tales and poetry", "English quotes", "History and personal bests saved to your account"], "sameAs": ["https://github.com/GhofranSalem/taqtaqa"] }
+  { "@context": "https://schema.org", "@type": "WebApplication", "@id": "https://taqtaqa.com/#app", "name": "Taqtaqa", "alternateName": "طقطقة", "url": SITE, "description": DESC, "applicationCategory": "EducationalApplication", "operatingSystem": "Windows, macOS, iOS, Android, Linux", "inLanguage": ["en", "ar"], "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "image": "https://taqtaqa.com/og-2.png", "screenshot": "https://taqtaqa.com/screens/wide-1.png", "featureList": ["Arabic typing speed test by time or word count", "On-screen Arabic keyboard for Windows and Mac layouts", "Arabic diacritics (tashkeel) practice", "Egyptian proverbs, film lines, folk tales and poetry", "English quotes", "History and personal bests saved to your account"], "sameAs": ["https://github.com/GhofranSalem/taqtaqa"] }
 ])}</script>`);
 
 /* «عن طقطقة» بالإنجليزي */
 s = s.replace(/<details class="about" id="about">[\s\S]*?<\/details>/, `<details class="about" id="about">
     <summary><h2 id="about-t">About Taqtaqa</h2></summary>
-    <p><strong>Taqtaqa</strong> (طقطقة) is a free <strong>Arabic typing test</strong> and <strong>Arabic keyboard trainer</strong>, like Monkeytype but made for Arabic. Instead of random words, you type real Egyptian and Saudi proverbs, famous lines from Egyptian films, Juha folk tales, wisdom, verses from the Quran and classical Arabic poetry. There is also a tab of English quotes.</p>
+    <p><strong>Taqtaqa</strong> (طقطقة) is a free <strong>Arabic typing test</strong> and <strong>Arabic keyboard trainer</strong>, like Monkeytype but made for Arabic. Instead of random words, you type real Egyptian proverbs, famous lines from Egyptian films, Juha folk tales, wisdom, verses from the Quran and classical Arabic poetry. There is also a tab of English quotes.</p>
     <div class="acols">
       <div>
         <h3>How you practice</h3>

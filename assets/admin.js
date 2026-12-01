@@ -141,7 +141,6 @@ function toast(html, ms = 6000) {
    MAIN: المخزن اللي النص الجديد أو المنقول بيروحله */
 const CATS = [
   { k: "masry", n: "أمثال مصرية", stores: ["MASRY"], main: "MASRY", src: "مثل شعبي مصري" },
-  { k: "saudi", n: "أمثال سعودية", stores: ["SAUDI"], main: "SAUDI", src: "مثل شعبي سعودي" },
   { k: "kalam", n: "كلام مصري", stores: ["KALAM", "MT_EGY"], main: "KALAM", src: "كلام مصري" },
   { k: "aflam", n: "أفلام", stores: ["AFLAM"], main: "AFLAM" },
   { k: "hawadit", n: "حواديت", stores: ["HAWADIT"], main: "HAWADIT" },
@@ -151,7 +150,7 @@ const CATS = [
   { k: "quran", n: "قرآن", stores: ["QURAN"], main: null }
 ];
 const CAT = Object.fromEntries(CATS.map((c) => [c.k, c]));
-const SHAPE = { MASRY: "s", SAUDI: "s", KALAM: "s", MT_EGY: "s", HAWADIT: "ts", HEKAM: "ts", SHEER: "ts", MT_PD: "ts", EN_QUOTES: "ts", AFLAM: "aflam", QURAN: "quran" };
+const SHAPE = { MASRY: "s", KALAM: "s", MT_EGY: "s", HAWADIT: "ts", HEKAM: "ts", SHEER: "ts", MT_PD: "ts", EN_QUOTES: "ts", AFLAM: "aflam", QURAN: "quran" };
 const LENS = { s: "قصير", m: "متوسط", l: "طويل", xl: "طويل جدا" };
 const ch = (...c) => String.fromCharCode(...c);
 const TASHKEEL = new RegExp("[" + ch(0x64B) + "-" + ch(0x652) + ch(0x670, 0x640) + "]", "g");
