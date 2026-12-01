@@ -8,13 +8,13 @@
 "use strict";
 
 /* ============ الإعدادات واللغة ============ */
-const DEF = {src:"masry",mode:"time",time:30,words:25,qlen:"all",lenient:true,punct:true,kb:true,layout:"pc",theme:"vesper",tfilter:"dark",tfont:"sans",tsize:"m",tashkeel:false,pace:true,goal:10,hands:true,scOpen:false,sound:"off"};
+const DEF = {src:"masry",mode:"time",time:30,words:25,qlen:"all",lenient:true,punct:true,kb:true,layout:"pc",theme:"switch_and_cap",tfilter:"dark",tfont:"sans",tsize:"m",tashkeel:false,pace:true,goal:10,hands:true,scOpen:false,sound:"off"};
 let cfg = Object.assign({},DEF);
 try{const s=JSON.parse(localStorage.getItem("tq-cfg")||"null"); if(s) cfg=Object.assign(cfg,s);}catch(e){}
 if(cfg.src==="tashkeel") cfg.src="mix";
 /* قسم «أمثال سعودية» اتشال، فاللي كان واقف عليه بيروح للأمثال المصرية */
 if(cfg.src==="saudi") cfg.src="masry";
-if(!cfg.theme) cfg.theme="vesper";
+if(!cfg.theme) cfg.theme="switch_and_cap";
 /* silent: تغيير عملناه احنا لوحدنا (مش المستخدم)، فما يتبعتش للحساب */
 function saveCfg(silent){try{localStorage.setItem("tq-cfg",JSON.stringify(cfg));}catch(e){} if(silent) lastSync=JSON.stringify(pickSync()); else cfgChanged();}
 /* الإعدادات اللي بتتزامن مع الحساب (cloud.js). ترتيب الكيبورد (ويندوز/ماك) بيفضل لكل جهاز لوحده،
@@ -2053,7 +2053,7 @@ function openOnPoem(){
   hist=[{words:clean(q.t,q.tk).split(" ").filter(Boolean),quote:q,count:qs.length}]; hpos=0;
   start(hist[0]);
 }
-if(cfg.theme!=="taqtaqa"&&!THEMES.some(t=>t[0]===cfg.theme)) cfg.theme="vesper";
+if(cfg.theme!=="taqtaqa"&&!THEMES.some(t=>t[0]===cfg.theme)) cfg.theme="switch_and_cap";
 delete cfg.os; /* كان بيتحفظ لوحده زمان، فبقى بيثبت على أول جهاز */
 applyFont(); buildKb(); applyTheme(cfg.theme); renderShortcuts(); paintGoal();
 openOnPoem();

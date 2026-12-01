@@ -16,7 +16,7 @@
   var BETA = true;
   var CHANGES = [
     { v: "0.8.0", d: "2026-12-01", big: true, items: [
-      ["ثيم «سويتش آند كاب» بألوان اللوجو، غامق وفاتح، وتلاقيه أول الثيمات", "A Switch & Cap theme in the logo colors, dark and light, at the top of the themes"],
+      ["ثيم «سويتش آند كاب» بألوان اللوجو، غامق وفاتح، وبقى الثيم الأساسي لأي حد بيدخل الموقع أول مرة. ولو كنت مختار ثيم قبل كده، بيفضل زي ما هو", "A Switch & Cap theme in the logo colors, dark and light, now the default for anyone visiting for the first time. If you already picked a theme, it stays the same"],
       ["قسم «أمثال سعودية» اتشال، واللي كان بيكتب فيه بيتنقل للأمثال المصرية", "The Saudi proverbs section was removed, and anyone who used it moves to Egyptian proverbs"],
       ["تحسينات في واجهة الموقع", "Interface improvements"]
     ]},
